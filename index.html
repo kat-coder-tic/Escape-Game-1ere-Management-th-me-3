@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escape Game Management STMG — Thème 3 : Les Choix Stratégiques</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="print.css" />
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- ÉCRAN D'ACCUEIL                                              -->
+<!-- ============================================================ -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-bg">
+    <div class="animated-grid"></div>
+  </div>
+  <div class="welcome-content">
+    <div class="badge-top">🎓 Première STMG · Management · Thème 3</div>
+    <div class="welcome-logo">
+      <span class="logo-icon">🏢</span>
+      <span class="logo-icon delayed">💡</span>
+      <span class="logo-icon delayed2">🎯</span>
+    </div>
+    <h1 class="welcome-title">
+      <span class="title-line1">ESCAPE GAME</span>
+      <span class="title-line2">STRATÉGIE</span>
+    </h1>
+    <p class="welcome-subtitle">Les Choix Stratégiques de l'Entreprise</p>
+    <div class="mission-briefing">
+      <div class="briefing-header">
+        <span class="briefing-icon">📋</span>
+        <span>BRIEFING DE MISSION</span>
+      </div>
+      <p>Agent, une grande entreprise est en crise. Son DG vient de démissionner et le conseil d'administration vous recrute comme <strong>Directeur Stratégique</strong> d'urgence. Votre mission : analyser la situation, choisir les bonnes stratégies et sauver l'entreprise !</p>
+      <div class="briefing-details">
+        <div class="detail-item">
+          <span class="detail-icon">⏱️</span>
+          <span>2 heures maximum</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-icon">🎯</span>
+          <span>2 niveaux + mission finale</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-icon">🏆</span>
+          <span>Score et badges à débloquer</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-icon">💡</span>
+          <span>3 indices disponibles par mission</span>
+        </div>
+      </div>
+    </div>
+    <div class="welcome-form">
+      <div class="input-group">
+        <label for="player-name">Votre prénom</label>
+        <input type="text" id="player-name" placeholder="Ex : Alex" maxlength="30" />
+      </div>
+      <div class="input-group">
+        <label for="player-class">Votre classe</label>
+        <input type="text" id="player-class" placeholder="Ex : 1STMG2" maxlength="20" />
+      </div>
+    </div>
+    <div class="welcome-actions">
+      <button class="btn-primary btn-large" id="btn-start-game" onclick="app.startGame()">
+        <span>🚀 COMMENCER LA MISSION</span>
+      </button>
+      <button class="btn-secondary" onclick="app.showGlossaire()">
+        📖 Consulter le glossaire
+      </button>
+    </div>
+    <div class="save-notice" id="save-notice" style="display:none">
+      <span>💾 Une partie sauvegardée existe. </span>
+      <button class="link-btn" onclick="app.loadSave()">Reprendre</button> |
+      <button class="link-btn" onclick="app.clearSave()">Nouvelle partie</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- HUD — Toujours visible en jeu                                -->
+<!-- ============================================================ -->
+<div id="game-hud" class="hidden">
+  <div class="hud-left">
+    <button class="hud-btn" id="btn-pause" onclick="app.togglePause()" title="Pause">⏸</button>
+    <button class="hud-btn" id="btn-glossaire" onclick="app.showGlossaire()" title="Glossaire">📖</button>
+    <button class="hud-btn" id="btn-dashboard" onclick="app.showDashboard()" title="Tableau de bord">📊</button>
+    <button class="hud-btn" id="btn-fullscreen" onclick="app.toggleFullscreen()" title="Plein écran">⛶</button>
+    <button class="hud-btn hud-btn-mute" id="btn-mute" onclick="app.toggleMute()" title="Son">🔊</button>
+  </div>
+  <div class="hud-center">
+    <div class="hud-mission-info">
+      <span id="hud-level-name">Niveau 1</span>
+      <span class="hud-sep">›</span>
+      <span id="hud-mission-name">Mission 1.1</span>
+    </div>
+  </div>
+  <div class="hud-right">
+    <div class="hud-hints">
+      <span class="hints-label">Indices :</span>
+      <span id="hints-display" class="hints-dots">●●●</span>
+    </div>
+    <div class="hud-score">
+      <span class="score-icon">⭐</span>
+      <span id="hud-score">0</span>
+    </div>
+    <div class="timer-wrapper">
+      <div id="timer-display" class="timer">02:00:00</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ÉCRAN TABLEAU DE BORD                                        -->
+<!-- ============================================================ -->
+<div id="screen-dashboard" class="screen">
+  <div class="dashboard-header">
+    <h2>📊 Tableau de Bord</h2>
+    <button class="btn-close" onclick="app.hideDashboard()">✕</button>
+  </div>
+  <div class="dashboard-content">
+    <div class="player-card">
+      <div class="player-avatar">🧑‍💼</div>
+      <div class="player-info">
+        <div class="player-name" id="dash-player-name">Agent</div>
+        <div class="player-class" id="dash-player-class">Première STMG</div>
+        <div class="player-title" id="dash-player-title">Directeur Stratégique Débutant</div>
+      </div>
+      <div class="player-score-big">
+        <div class="score-value" id="dash-score">0</div>
+        <div class="score-label">points</div>
+      </div>
+    </div>
+    <div class="progress-overview">
+      <h3>Progression globale</h3>
+      <div class="global-progress-bar">
+        <div class="global-progress-fill" id="global-progress-fill" style="width:0%"></div>
+        <span class="global-progress-text" id="global-progress-text">0%</span>
+      </div>
+    </div>
+    <div class="levels-overview">
+      <div class="level-card" id="dash-level1">
+        <div class="level-card-header">
+          <span class="level-icon">🎯</span>
+          <span class="level-title">Niveau 1 : Stratégies de domaine</span>
+          <span class="level-status" id="lvl1-status">🔓 En cours</span>
+        </div>
+        <div class="missions-list" id="dash-missions1"></div>
+        <div class="level-progress-bar">
+          <div class="level-progress-fill" id="lvl1-progress" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="level-card locked" id="dash-level2">
+        <div class="level-card-header">
+          <span class="level-icon">🚀</span>
+          <span class="level-title">Niveau 2 : Modalités de développement</span>
+          <span class="level-status" id="lvl2-status">🔒 Verrouillé</span>
+        </div>
+        <div class="missions-list" id="dash-missions2"></div>
+        <div class="level-progress-bar">
+          <div class="level-progress-fill" id="lvl2-progress" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="level-card locked" id="dash-level-final">
+        <div class="level-card-header">
+          <span class="level-icon">🏆</span>
+          <span class="level-title">Mission Finale : Mots Croisés</span>
+          <span class="level-status" id="lvlfinal-status">🔒 Verrouillé</span>
+        </div>
+      </div>
+    </div>
+    <div class="badges-section">
+      <h3>🎖️ Badges obtenus</h3>
+      <div class="badges-grid" id="badges-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ÉCRAN PRINCIPAL DU JEU                                       -->
+<!-- ============================================================ -->
+<div id="screen-game" class="screen">
+  <div id="game-content">
+
+    <!-- NIVEAU 1 : Présentation -->
+    <div id="intro-level1" class="level-intro hidden">
+      <div class="intro-animation">
+        <div class="intro-badge">NIVEAU 1</div>
+        <h2>🎯 Les Stratégies de Domaine</h2>
+        <p>Maîtrisez les grandes stratégies d'entreprise : spécialisation, diversification, domination par les coûts, différenciation et les outils d'analyse stratégique (SWOT, BCG).</p>
+        <div class="intro-missions">
+          <div class="intro-mission-item">📝 Mission 1.1 — Quiz stratégique (10 questions)</div>
+          <div class="intro-mission-item">🔗 Mission 1.2 — Entreprises et stratégies</div>
+          <div class="intro-mission-item">🧩 Mission 1.3 — Puzzle SWOT Tesla</div>
+          <div class="intro-mission-item">🎭 Mission 1.4 — Jeu de rôle : vos décisions</div>
+        </div>
+        <button class="btn-primary btn-large" onclick="app.launchMission('1-1')">
+          🚀 Démarrer le Niveau 1
+        </button>
+      </div>
+    </div>
+
+    <!-- MISSION 1.1 : Quiz -->
+    <div id="mission-1-1" class="mission-container hidden">
+      <div class="mission-header">
+        <div class="mission-badge">Mission 1.1</div>
+        <h3>📝 Quiz — Les Stratégies d'Entreprise</h3>
+        <p class="mission-desc">Répondez à ces questions pour démontrer votre maîtrise des stratégies de domaine. Besoin d'aide ? Utilisez le glossaire ou vos indices.</p>
+      </div>
+      <div class="quiz-progress">
+        <div class="quiz-progress-bar">
+          <div id="quiz-progress-fill" class="quiz-progress-fill"></div>
+        </div>
+        <span id="quiz-progress-text">Question 1/10</span>
+      </div>
+      <div class="quiz-container" id="quiz-container">
+        <div id="quiz-question-text" class="quiz-question"></div>
+        <div id="quiz-options" class="quiz-options"></div>
+        <div id="quiz-feedback" class="quiz-feedback hidden"></div>
+        <div class="quiz-actions">
+          <button class="btn-hint" onclick="app.useHint('1-1')" id="hint-btn-1-1">
+            💡 Utiliser un indice (<span id="hints-remaining-1-1">3</span> restants)
+          </button>
+          <button class="btn-primary hidden" id="btn-next-question" onclick="app.nextQuestion()">
+            Question suivante →
+          </button>
+        </div>
+      </div>
+      <div id="quiz-results" class="quiz-results hidden">
+        <div class="results-header">
+          <div class="results-score-circle">
+            <div class="results-score-number" id="quiz-score-display">0/10</div>
+            <div class="results-score-label">Résultat</div>
+          </div>
+        </div>
+        <div id="quiz-results-message" class="results-message"></div>
+        <div id="quiz-wrong-answers" class="wrong-answers"></div>
+        <button class="btn-primary" onclick="app.completeQuiz()">
+          Continuer vers la Mission 1.2 →
+        </button>
+      </div>
+    </div>
+
+    <!-- MISSION 1.2 : Drag & Drop -->
+    <div id="mission-1-2" class="mission-container hidden">
+      <div class="mission-header">
+        <div class="mission-badge">Mission 1.2</div>
+        <h3>🔗 Associez chaque entreprise à sa stratégie</h3>
+        <p class="mission-desc">Glissez chaque entreprise vers la zone correspondant à sa stratégie principale. Attention, certaines entreprises peuvent sembler similaires !</p>
+      </div>
+      <div class="dragdrop-layout">
+        <div class="drag-sources" id="drag-sources">
+          <!-- Générées dynamiquement -->
+        </div>
+        <div class="drop-targets" id="drop-targets">
+          <!-- Générées dynamiquement -->
+        </div>
+      </div>
+      <div class="mission-actions">
+        <button class="btn-hint" onclick="app.useHint('1-2')" id="hint-btn-1-2">
+          💡 Indice (<span id="hints-remaining-1-2">3</span>)
+        </button>
+        <button class="btn-primary" onclick="app.validateDragDrop()" id="btn-validate-dd">
+          ✅ Valider mes réponses
+        </button>
+      </div>
+      <div id="dd-feedback" class="dd-feedback hidden"></div>
+    </div>
+
+    <!-- MISSION 1.3 : Puzzle SWOT -->
+    <div id="mission-1-3" class="mission-container hidden">
+      <div class="mission-header">
+        <div class="mission-badge">Mission 1.3</div>
+        <h3>🧩 Complétez la matrice SWOT de Tesla</h3>
+        <p class="mission-desc">Cliquez sur un élément, puis cliquez sur la case SWOT correspondante (Forces, Faiblesses, Opportunités, Menaces) pour le placer.</p>
+      </div>
+      <div class="swot-game-layout">
+        <div class="swot-elements-pool" id="swot-pool">
+          <!-- Éléments à placer -->
+        </div>
+        <div class="swot-matrix" id="swot-matrix">
+          <div class="swot-header swot-internal">🏢 INTERNE</div>
+          <div class="swot-header swot-external">🌍 EXTERNE</div>
+          <div class="swot-zone swot-positive" data-zone="Force">
+            <div class="swot-zone-label">💪 FORCES</div>
+            <div class="swot-zone-items" id="swot-zone-Force"></div>
+          </div>
+          <div class="swot-zone swot-negative" data-zone="Faiblesse">
+            <div class="swot-zone-label">⚠️ FAIBLESSES</div>
+            <div class="swot-zone-items" id="swot-zone-Faiblesse"></div>
+          </div>
+          <div class="swot-zone swot-positive" data-zone="Opportunité">
+            <div class="swot-zone-label">🌟 OPPORTUNITÉS</div>
+            <div class="swot-zone-items" id="swot-zone-Opportunité"></div>
+          </div>
+          <div class="swot-zone swot-negative" data-zone="Menace">
+            <div class="swot-zone-label">🔴 MENACES</div>
+            <div class="swot-zone-items" id="swot-zone-Menace"></div>
+          </div>
+        </div>
+      </div>
+      <div class="mission-actions">
+        <button class="btn-hint" onclick="app.useHint('1-3')" id="hint-btn-1-3">
+          💡 Indice (<span id="hints-remaining-1-3">3</span>)
+        </button>
+        <button class="btn-secondary" onclick="app.resetSwot()">🔄 Réinitialiser</button>
+        <button class="btn-primary" onclick="app.validateSwot()" id="btn-validate-swot">
+          ✅ Valider le SWOT
+        </button>
+      </div>
+    </div>
+
+    <!-- MISSION 1.4 : Jeu de rôle -->
+    <div id="mission-1-4" class="mission-container hidden">
+      <div class="mission-header">
+        <div class="mission-badge">Mission 1.4</div>
+        <h3>🎭 Jeu de Rôle — Directeur Stratégique</h3>
+        <p class="mission-desc">Vous êtes consultant en stratégie. Analysez chaque situation et choisissez la meilleure décision stratégique.</p>
+      </div>
+      <div class="scenario-progress">
+        <span id="scenario-progress-text">Scénario 1/5</span>
+        <div class="scenario-dots" id="scenario-dots"></div>
+      </div>
+      <div class="scenario-card" id="scenario-card">
+        <div class="scenario-entreprise">
+          <span class="scenario-icon">🏢</span>
+          <span id="scenario-titre"></span>
+        </div>
+        <div class="scenario-contexte" id="scenario-contexte"></div>
+        <div class="scenario-question" id="scenario-question"></div>
+        <div class="scenario-options" id="scenario-options"></div>
+        <div id="scenario-feedback" class="scenario-feedback hidden"></div>
+      </div>
+      <div class="mission-actions">
+        <button class="btn-hint" onclick="app.useHint('1-4')" id="hint-btn-1-4">
+          💡 Indice (<span id="hints-remaining-1-4">3</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- VALIDATION NIVEAU 1 -->
+    <div id="validation-level1" class="validation-screen hidden">
+      <div class="validation-content">
+        <div class="validation-animation">🎉</div>
+        <h2>Niveau 1 Complété !</h2>
+        <p>Vous avez maîtrisé les stratégies de domaine. Voici votre code d'accès au niveau 2 :</p>
+        <div class="code-secret" id="code-niveau1">
+          <span class="code-chars"></span>
+        </div>
+        <div class="validation-stats" id="validation-stats-1"></div>
+        <button class="btn-primary btn-large" onclick="app.startLevel2()">
+          🚀 Accéder au Niveau 2
+        </button>
+      </div>
+    </div>
+
+    <!-- NIVEAU 2 : Présentation -->
+    <div id="intro-level2" class="level-intro hidden">
+      <div class="intro-animation">
+        <div class="intro-badge">NIVEAU 2</div>
+        <h2>🚀 Les Modalités de Développement Stratégique</h2>
+        <p>Maîtrisez les différentes façons pour une entreprise de se développer : croissance interne vs externe, fusions, acquisitions, alliances et partenariats.</p>
+        <div class="intro-missions">
+          <div class="intro-mission-item">📅 Mission 2.1 — Timeline : croissance interne/externe</div>
+          <div class="intro-mission-item">🃏 Mission 2.2 — Memory : concepts et définitions</div>
+          <div class="intro-mission-item">⚖️ Mission 2.3 — Simulation : quelle stratégie choisir ?</div>
+          <div class="intro-mission-item">🎬 Mission 2.4 — Cas d'entreprise et analyse</div>
+        </div>
+        <button class="btn-primary btn-large" onclick="app.launchMission('2-1')">
+          🚀 Démarrer le Niveau 2
+        </button>
+      </div>
+    </div>
+
+    <!-- MISSION 2.1 : Timeline -->
+    <div id="mission-2-1" class="mission-container hidden">
+      <div class="mission-header">
+        <div class="mission-badge">Mission 2.1</div>
+        <h3>📅 Reconstituez la timeline de développement</h3>
+        <p class="mission-desc">Remettez dans le bon ordre les étapes du développement de ces entreprises. Choisissez d'abord le scénario à reconstituer.</p>
+      </div>
+      <div class="timeline-tabs">
+        <button class="timeline-tab active" onclick="app.setTimelineScenario('interne')" id="tab-interne">📈 Croissance Interne</button>
+        <button class="timeline-tab" onclick="app.setTimelineScenario('externe')" id="tab-externe">🤝 Croissance Externe</button>
+      </div>
+      <div class="timeline-game" id="timeline-game">
+        <div class="timeline-source" id="timeline-source">
+          <!-- Étapes mélangées -->
+        </div>
+        <div class="timeline-target" id="timeline-target">
+          <div class="timeline-target-label">📍 Placez les étapes dans l'ordre chronologique</div>
+          <div class="timeline-slots" id="timeline-slots"></div>
+        </div>
+      </div>
+      <div class="mission-actions">
+        <button class="btn-hint" onclick="app.useHint('2-1')" id="hint-btn-2-1">
+          💡 Indice (<span id="hints-remaining-2-1">3</span>)
+        </button>
+        <button class="btn-secondary" onclick="app.resetTimeline()">🔄 Réinitialiser</button>
+        <button class="btn-primary" onclick="app.validateTimeline()">✅ Valider</button>
+      </div>
+    </div>
+
+    <!-- MISSION 2.2 : Memory Game -->
+    <div id="mission-2-2" class="mission-container hidden">
+      <div class="mission-header">
+        <div class="mission-badge">Mission 2.2</div>
+        <h3>🃏 Memory — Concepts et Définitions</h3>
+        <p class="mission-desc">Retournez les cartes et associez chaque concept à sa définition. Moins de tentatives = plus de points !</p>
+      </div>
+      <div class="memory-stats">
+        <div class="memory-stat">Paires : <span id="memory-pairs">0</span>/8</div>
+        <div class="memory-stat">Tentatives : <span id="memory-attempts">0</span></div>
+        <div class="memory-stat">Meilleur score : <span id="memory-best">—</span></div>
+      </div>
+      <div class="memory-grid" id="memory-grid">
+        <!-- Cartes générées dynamiquement -->
+      </div>
+      <div class="mission-actions">
+        <button class="btn-secondary" onclick="app.resetMemory()">🔄 Rejouer</button>
+        <button class="btn-primary" id="btn-next-memory" onclick="app.launchMission('2-3')" style="display:none">
+          Continuer →
+        </button>
+      </div>
+    </div>
+
+    <!-- MISSION 2.3 : Simulation décision -->
+    <div id="mission-2-3" class="mission-container hidden">
+      <div class="mission-header">
+        <div class="mission-badge">Mission 2.3</div>
+        <h3>⚖️ Simulation — Choisir la bonne stratégie</h3>
+        <p class="mission-desc">En tant que consultant stratégique, analysez chaque cas d'entreprise et recommandez la meilleure modalité de développement.</p>
+      </div>
+      <div class="simulation-container" id="simulation-container">
+        <!-- Contenu généré dynamiquement -->
+      </div>
+      <div class="mission-actions">
+        <button class="btn-hint" onclick="app.useHint('2-3')" id="hint-btn-2-3">
+          💡 Indice (<span id="hints-remaining-2-3">3</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- MISSION 2.4 : Cas d'entreprise -->
+    <div id="mission-2-4" class="mission-container hidden">
+      <div class="mission-header">
+        <div class="mission-badge">Mission 2.4</div>
+        <h3>🎬 Cas d'entreprise — LVMH & Tiffany</h3>
+        <p class="mission-desc">Analysez ce cas d'acquisition réelle et répondez aux questions stratégiques.</p>
+      </div>
+      <div class="case-study" id="case-study-content">
+        <div class="case-header">
+          <img src="" alt="" class="case-logo" style="display:none" />
+          <div class="case-title-block">
+            <h4>LVMH rachète Tiffany & Co. — Une acquisition record</h4>
+            <div class="case-tags">
+              <span class="tag">Croissance externe</span>
+              <span class="tag">Acquisition</span>
+              <span class="tag">Luxe</span>
+            </div>
+          </div>
+        </div>
+        <div class="case-body">
+          <p><strong>Le contexte :</strong> En 2021, LVMH (Bernard Arnault) finalise le rachat du joaillier américain Tiffany & Co. pour 15,8 milliards de dollars, la plus grande acquisition de l'histoire du luxe. LVMH était déjà présent dans la joaillerie avec Bulgari et Chaumet, mais manquait d'une présence forte aux États-Unis.</p>
+          <p><strong>Les motivations :</strong> Accès au marché américain, clientèle jeune et aisée, image iconique de la marque (film "Breakfast at Tiffany's"), complémentarité géographique et de positionnement.</p>
+          <p><strong>Résultat :</strong> Sous la direction de LVMH, Tiffany a modernisé son image, son CA a bondi à 4,2 Md$ en 2022 (+68% vs avant l'acquisition), avec un bénéfice opérationnel multiplié par 4.</p>
+        </div>
+        <div class="case-questions" id="case-questions">
+          <!-- Questions générées dynamiquement -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VALIDATION NIVEAU 2 -->
+    <div id="validation-level2" class="validation-screen hidden">
+      <div class="validation-content">
+        <div class="validation-animation">🎊</div>
+        <h2>Niveau 2 Complété !</h2>
+        <p>Excellent ! Vous maîtrisez les modalités de développement stratégique.</p>
+        <div class="code-secret" id="code-niveau2">
+          <span class="code-chars"></span>
+        </div>
+        <div class="validation-stats" id="validation-stats-2"></div>
+        <button class="btn-primary btn-large" onclick="app.startFinalMission()">
+          🏆 Mission Finale — Mots Croisés
+        </button>
+      </div>
+    </div>
+
+    <!-- MISSION FINALE : Mots Croisés -->
+    <div id="mission-finale" class="mission-container hidden">
+      <div class="mission-header">
+        <div class="mission-badge finale">MISSION FINALE</div>
+        <h3>🏆 Mots Croisés Géants — Thème 3 Complet</h3>
+        <p class="mission-desc">Utilisez toutes vos connaissances pour compléter cette grille de mots croisés. Les indices sont révélés progressivement selon votre score.</p>
+      </div>
+      <div class="crossword-layout">
+        <div class="crossword-grid-container">
+          <div id="crossword-grid" class="crossword-grid">
+            <!-- Grille générée dynamiquement -->
+          </div>
+        </div>
+        <div class="crossword-clues">
+          <div class="clues-horizontal">
+            <h4>→ Horizontalement</h4>
+            <div id="clues-h" class="clues-list"></div>
+          </div>
+          <div class="clues-vertical">
+            <h4>↓ Verticalement</h4>
+            <div id="clues-v" class="clues-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="mission-actions">
+        <button class="btn-hint" onclick="app.useHint('finale')" id="hint-btn-finale">
+          💡 Révéler une lettre (<span id="hints-remaining-finale">5</span>)
+        </button>
+        <button class="btn-secondary" onclick="app.verifyCrossword()">🔍 Vérifier</button>
+        <button class="btn-primary" onclick="app.validateCrossword()">✅ Valider la grille</button>
+      </div>
+    </div>
+
+    <!-- ÉCRAN FINAL -->
+    <div id="screen-final" class="hidden">
+      <div class="final-content">
+        <div class="final-fireworks" id="final-fireworks"></div>
+        <div class="final-badge" id="final-badge">🏆</div>
+        <h2 id="final-title">Mission Accomplie !</h2>
+        <div class="final-message" id="final-message"></div>
+        <div class="final-stats-grid" id="final-stats"></div>
+        <div class="final-badges-earned" id="final-badges"></div>
+        <div class="final-review" id="final-review"></div>
+        <div class="final-actions">
+          <button class="btn-primary" onclick="app.openSynthese()">📄 Synthèse imprimable (4 pages)</button>
+          <button class="btn-primary" onclick="app.openSynthese()">💾 Enregistrer en PDF</button>
+          <button class="btn-secondary" onclick="app.exportResults()">📋 Export texte</button>
+          <button class="btn-secondary" onclick="app.restartGame()">🔄 Rejouer</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /game-content -->
+</div><!-- /screen-game -->
+
+<!-- ============================================================ -->
+<!-- MODALE GLOSSAIRE                                             -->
+<!-- ============================================================ -->
+<div id="modal-glossaire" class="modal hidden">
+  <div class="modal-backdrop" onclick="app.hideGlossaire()"></div>
+  <div class="modal-content modal-glossaire">
+    <div class="modal-header">
+      <h3>📖 Glossaire Management — Thème 3</h3>
+      <button class="btn-close" onclick="app.hideGlossaire()">✕</button>
+    </div>
+    <div class="glossaire-search">
+      <input type="text" id="glossaire-search" placeholder="🔍 Rechercher un terme..." oninput="app.filterGlossaire(this.value)" />
+    </div>
+    <div class="glossaire-categories" id="glossaire-categories">
+      <button class="cat-btn active" onclick="app.filterGlossaireCategory('all', this)">Tous</button>
+      <button class="cat-btn" onclick="app.filterGlossaireCategory('Stratégies de domaine', this)">Stratégies domaine</button>
+      <button class="cat-btn" onclick="app.filterGlossaireCategory('Stratégies concurrentielles', this)">Stratégies concurrentielles</button>
+      <button class="cat-btn" onclick="app.filterGlossaireCategory('Modalités de développement', this)">Développement</button>
+      <button class="cat-btn" onclick="app.filterGlossaireCategory('Outils d\'analyse', this)">Outils d'analyse</button>
+      <button class="cat-btn" onclick="app.filterGlossaireCategory('Innovation et stratégie', this)">Innovation</button>
+    </div>
+    <div class="glossaire-list" id="glossaire-list">
+      <!-- Généré dynamiquement -->
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODALE HINT                                                  -->
+<!-- ============================================================ -->
+<div id="modal-hint" class="modal hidden">
+  <div class="modal-backdrop" onclick="app.hideHint()"></div>
+  <div class="modal-content modal-hint">
+    <div class="modal-header">
+      <h3>💡 Indice</h3>
+      <button class="btn-close" onclick="app.hideHint()">✕</button>
+    </div>
+    <div id="hint-content" class="hint-content"></div>
+    <div class="hint-footer">
+      <span class="hint-warning">⚠️ -50 points par indice utilisé</span>
+      <button class="btn-primary" onclick="app.hideHint()">Compris !</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODALE PAUSE                                                 -->
+<!-- ============================================================ -->
+<div id="modal-pause" class="modal hidden">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content modal-pause">
+    <h3>⏸ Jeu en pause</h3>
+    <p>Le contenu du jeu est masqué pendant la pause.</p>
+    <div class="pause-time">Temps restant : <span id="pause-time-display">—</span></div>
+    <button class="btn-primary btn-large" onclick="app.togglePause()">▶ Reprendre la mission</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TOAST NOTIFICATIONS                                          -->
+<!-- ============================================================ -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ============================================================ -->
+<!-- CONFETTIS                                                    -->
+<!-- ============================================================ -->
+<div id="confetti-container" class="confetti-container"></div>
+
+<script src="data.js"></script>
+<script src="synthese-generator.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

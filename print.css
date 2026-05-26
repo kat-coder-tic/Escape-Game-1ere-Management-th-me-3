@@ -1,0 +1,113 @@
+/* ============================================================
+   PRINT.CSS — Escape Game Management STMG
+   Styles d'impression pour la fiche de synthèse (4 pages A4)
+   ============================================================ */
+
+@media print {
+
+  /* Format A4 portrait */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  /* Masquer toute l'interface du jeu */
+  body > *:not(#synthese-print-container) {
+    display: none !important;
+  }
+
+  #synthese-print-container {
+    display: block !important;
+    width: 100%;
+  }
+
+  /* Sauts de page entre les 4 pages */
+  .print-page {
+    page-break-after: always;
+    page-break-inside: avoid;
+    width: 210mm;
+    min-height: 297mm;
+    padding: 12mm 15mm 10mm;
+    position: relative;
+    box-sizing: border-box;
+  }
+
+  .print-page:last-child {
+    page-break-after: auto;
+  }
+
+  /* Éviter les coupures dans les blocs importants */
+  table,
+  .print-section,
+  .notion-block,
+  .week-plan,
+  .weak-item,
+  .strength-item {
+    page-break-inside: avoid;
+  }
+
+  /* Conserver les couleurs */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Typographie */
+  body {
+    font-family: 'Arial', 'Helvetica', sans-serif !important;
+    font-size: 10pt !important;
+    line-height: 1.4 !important;
+    color: #000 !important;
+    background: white !important;
+  }
+
+  h1 { font-size: 15pt !important; }
+  h2 { font-size: 13pt !important; }
+  h3 { font-size: 11pt !important; }
+  h4 { font-size: 10pt !important; }
+
+  /* Tables */
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+  th, td {
+    border: 1px solid #555 !important;
+    padding: 3px 5px !important;
+  }
+
+  /* Liens */
+  a {
+    text-decoration: none !important;
+    color: #000 !important;
+  }
+
+  /* Cases à cocher imprimables */
+  .check-box {
+    display: inline-block;
+    width: 0.4cm;
+    height: 0.4cm;
+    border: 1px solid #000;
+    vertical-align: middle;
+    margin-right: 3px;
+  }
+
+  /* Lignes de réponse */
+  .answer-line {
+    border-bottom: 1px solid #555 !important;
+    display: block;
+    margin: 3px 0 3px 12px;
+    min-height: 14pt;
+  }
+
+  /* Masquer les éléments non imprimables */
+  .no-print,
+  #game-hud,
+  #toast-container,
+  #confetti-container,
+  .modal,
+  .print-btn-bar {
+    display: none !important;
+  }
+
+}
